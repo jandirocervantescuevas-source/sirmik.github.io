@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Marketing Mastery Exam</title>
+    <style>
+        :root {
+            --primary-color: #673ab7;
+            --bg-color: #f0ebf8;
+            --card-bg: #ffffff;
+            --text-main: #202124;
+            --text-sec: #70757a;
+            --correct: #2e7d32;
+            --wrong: #d93025;
+            --border: #dadce0;
+        }
+
+        body {
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { width: 100%; max-width: 770px; }
+
+        .header-card {
+            background: var(--card-bg);
+            border-top: 10px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        .header-card h1 { font-size: 32px; margin: 0 0 8px 0; }
+        .header-card p { margin: 4px 0; font-size: 14px; color: var(--text-sec); }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+        }
+
+        .q-text { font-size: 16px; font-weight: 500; margin-bottom: 20px; line-height: 1.5; }
+        
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .option-item:hover { background: #f8f9fa; }
+
+        input[type="radio"] { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 0;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            font-size: 16px;
+            outline: none;
+            transition: border-bottom 0.2s;
+        }
+
+        input[type="text"]:focus { border-bottom: 2px solid var(--primary-color); }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        #result-screen {
+            display: none;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .score-circle { font-size: 48px; font-weight: bold; color: var(--primary-color); margin: 20px 0; }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .fb-correct { background-color: #e8f5e9; color: var(--correct); border: 1px solid #c8e6c9; }
+        .fb-wrong { background-color: #fdf2f2; color: var(--wrong); border: 1px solid #f8d7da; }
+
+        .correct-label { font-weight: bold; display: block; margin-top: 5px; }
+
+        @media (max-width: 600px) {
+            body { padding: 5px; }
+            .header-card h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-card" id="main-header">
+        <h1>Service Marketing Final Exam</h1>
+        <p>Topic Coverage: 7Ps (4 Pillars), Justice, ZoT, SERVQUAL, RATER, Characteristics</p>
+        <p><i>Strictly only from Course Modules.</i></p>
+    </div>
+
+    <div id="result-screen">
+        <h2>Your score has been recorded</h2>
+        <div class="score-circle" id="final-score">0 / 90</div>
+        <button class="btn" onclick="reviewMode()">Review Answers</button>
+        <button class="btn" style="background: #5f6368;" onclick="location.reload()">Reset Exam</button>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-placeholder"></div>
+        <button type="button" class="btn" id="submit-btn" onclick="handleSubmit()">Submit</button>
+    </form>
+</div>
+
+<script>
+    const examData = [
+        // MULTIPLE CHOICE (1-30)
+        { q: "Which characteristic refers to quality being inferred from process cues and personnel because the service cannot be touched?", type: "mc", options: ["Inseparable", "Intangible", "Perishable", "Heterogeneous"], a: "Intangible" },
+        { q: "Service consumption is about 'utility and feeling', meaning it is both:", type: "mc", options: ["Physical and Mental", "Functional and Experiential", "Standard and Custom", "Output and Input"], a: "Functional and Experiential" },
+        { q: "What is the level of service a customer 'hopes' to receive, representing the 'Ideal' experience?", type: "mc", options: ["Adequate Service", "Standard Service", "Desired Service", "Predicted Service"], a: "Desired Service" },
+        { q: "The range between 'Desired' and 'Adequate' service is known as the:", type: "mc", options: ["Gap Model", "Service Encounter", "Zone of Tolerance", "Recovery Paradox"], a: "Zone of Tolerance" },
+        { q: "What happens when Perceived Service lands above the Desired Service level?", type: "mc", options: ["Confirmation", "Baseline Satisfaction", "Delight", "Negative Disconfirmation"], a: "Delight" },
+        { q: "Which factor narrows (contracts) the Zone of Tolerance?", type: "mc", options: ["Low Price", "High Price", "Easygoing Personality", "Friendly Staff"], a: "High Price" },
+        { q: "Which RATER dimension involves performing the promised service dependably and accurately?", type: "mc", options: ["Assurance", "Reliability", "Tangibles", "Responsiveness"], a: "Reliability" },
+        { q: "Which dimension refers to the 'appearance of facilities, equipment, and personnel'?", type: "mc", options: ["Tangibles", "Reliability", "Assurance", "Empathy"], a: "Tangibles" },
+        { q: "Knowledge and courtesy of employees that inspire trust is defined as:", type: "mc", options: ["Empathy", "Assurance", "Responsiveness", "Reliability"], a: "Assurance" },
+        { q: "Which Gap occurs when management misunderstands what customers truly expect?", type: "mc", options: ["Gap 1", "Gap 2", "Gap 3", "Gap 4"], a: "Gap 1" },
+        { q: "Which Gap involves advertising over-promises that inflate customer expectations?", type: "mc", options: ["Gap 1", "Gap 2", "Gap 3", "Gap 4"], a: "Gap 4" },
+        { q: "According to the modules, a 5% increase in customer retention can raise profits by:", type: "mc", options: ["5-10%", "10-25%", "25-95%", "100%"], a: "25-95%" },
+        { q: "Which justice focuses on the perceived fairness of the tangible compensation or refund?", type: "mc", options: ["Procedural", "Interactional", "Distributive", "Functional"], a: "Distributive" },
+        { q: "Fairness regarding the speed, flexibility, and accessibility of the recovery process is:", type: "mc", options: ["Procedural Justice", "Interactional Justice", "Distributive Justice", "Relational Justice"], a: "Procedural Justice" },
+        { q: "Treating a customer with respect and a sincere apology during recovery satisfies which justice?", type: "mc", options: ["Distributive Justice", "Interactional Justice", "Procedural Justice", "Technical Justice"], a: "Interactional Justice" },
+        { q: "What is the 'Double Deviation Effect'?", type: "mc", options: ["Two staff fail", "Service fails and the recovery fails", "Two customers complain", "Prices double"], a: "Service fails and the recovery fails" },
+        { q: "A tool used to identify fail points by mapping frontstage and backstage is:", type: "mc", options: ["SERVQUAL", "Poka-Yoke", "Service Blueprinting", "CRM"], a: "Service Blueprinting" },
+        { q: "What percentage of dissatisfied customers never complain formally (Iceberg Effect)?", type: "mc", options: ["50%", "75%", "90%", "96%"], a: "96%" },
+        { q: "The reach of e-WOM compared to traditional word-of-mouth is:", type: "mc", options: ["Same", "10x", "100x", "1000x"], a: "1000x" },
+        { q: "Which Philippine law governs the protection of customer data?", type: "mc", options: ["RA 9184", "RA 10173", "RA 8293", "RA 7394"], a: "RA 10173" },
+        { q: "Tricking users into unintended actions via design tricks is known as:", type: "mc", options: ["Astroturfing", "Dark Patterns", "Omnichannel", "Hyper-personalization"], a: "Dark Patterns" },
+        { q: "Which pillar focuses on staff building trust and rapport?", type: "mc", options: ["Process", "People", "Physical Environment", "Service Output"], a: "People" },
+        { q: "Which pillar uses 'tangible cues' (like a clean lobby) to signal quality?", type: "mc", options: ["Process", "People", "Physical Environment", "Emotional Experience"], a: "Physical Environment" },
+        { q: "Which AI type detects dissatisfaction and intervenes before a complaint is raised?", type: "mc", options: ["Reactive AI", "Proactive AI", "Chatbots", "Dynamic Pricing"], a: "Proactive AI" },
+        { q: "A person who actively recommends your service without being asked is a/an:", type: "mc", options: ["Client", "Supporter", "Advocate", "Prospect"], a: "Advocate" },
+        { q: "Personalization that knows 'YOU' right now in the moment is:", type: "mc", options: ["Standard", "Hyper-personalization", "Segmented", "Global"], a: "Hyper-personalization" },
+        { q: "Characteristic: Services cannot be stored for later sale; failure is irreversible.", type: "mc", options: ["Intangible", "Heterogeneous", "Perishable", "Inseparable"], a: "Perishable" },
+        { q: "What percentage of future revenue comes from 20% of existing customers?", type: "mc", options: ["20%", "50%", "80%", "95%"], a: "80%" },
+        { q: "CRM tracks details and history to enable which advanced capability?", type: "mc", options: ["Lowering Prices", "Hyper-personalization", "Mass Marketing", "Employee Firing"], a: "Hyper-personalization" },
+        { q: "The Filipino value that elevates Empathy as a critical quality dimension is:", type: "mc", options: ["Bayanihan", "Pakikisama", "Genuine Concern", "Utang na Loob"], a: "Genuine Concern" },
+
+        // IDENTIFICATION (31-60)
+        { q: "The acronym for the 5 dimensions: Reliability, Assurance, Tangibles, Empathy, Responsiveness.", type: "id", a: "RATER" },
+        { q: "The minimum level of service a customer accepts without being dissatisfied.", type: "id", a: "Adequate Service" },
+        { q: "The emotional state resulting when Perceived Reality is less than Expectations.", type: "id", a: "Negative Disconfirmation" },
+        { q: "The 'bottom line' or lower boundary of the Zone of Tolerance.", type: "id", a: "Adequate Service" },
+        { q: "The overall gap between customer expectation and perception (Gap number).", type: "id", a: "Gap 5" },
+        { q: "The PH cultural norm that discourages direct conflict and complaints.", type: "id", a: "Pakikisama" },
+        { q: "RATER Dimension: Willingness to help and provide prompt service.", type: "id", a: "Responsiveness" },
+        { q: "The act of paying people or bots to post fake positive reviews.", type: "id", a: "Astroturfing" },
+        { q: "Design mechanism used to prevent errors before they affect the customer.", type: "id", a: "Poka-Yoke" },
+        { q: "Term for the 96% of customers who stay silent after a service failure.", type: "id", a: "Silent Defectors" },
+        { q: "The most valuable customer response to service failure for firm improvement.", type: "id", a: "Voice" },
+        { q: "The top stage of the Customer Relationship Ladder.", type: "id", a: "Advocate" },
+        { q: "RATER Dimension: Individualized, caring attention given to customers.", type: "id", a: "Empathy" },
+        { q: "Systematic mapping of service to identify fail points in frontstage and backstage.", type: "id", a: "Service Blueprinting" },
+        { q: "Justice dimension concerning speed, flexibility, and accessibility of recovery.", type: "id", a: "Procedural Justice" },
+        { q: "Service characteristic where delivery varies across staff and shifts.", type: "id", a: "Heterogeneous" },
+        { q: "Phenomenon where great recovery makes a customer more loyal than before failure.", type: "id", a: "Service Recovery Paradox" },
+        { q: "The stage of the customer journey where expectations are formed.", type: "id", a: "Pre-purchase" },
+        { q: "The level of service the customer believes they 'will' get.", type: "id", a: "Adequate Service" },
+        { q: "The outcome equation when Reality precisely matches Expectations.", type: "id", a: "Confirmation" },
+        { q: "CRM stands for...", type: "id", a: "Customer Relationship Management" },
+        { q: "The digital version of word-of-mouth.", type: "id", a: "e-WOM" },
+        { q: "Marketing philosophy focusing on the lifetime relationship vs. single sale.", type: "id", a: "Relationship Marketing" },
+        { q: "The Pillar focusing on the transparency of the 'how-to' steps.", type: "id", a: "Process" },
+        { q: "The visible vs hidden complaint ratio is known as the ____ effect.", type: "id", a: "Iceberg" },
+        { q: "The Data Privacy Act of 2012 (RA Number).", type: "id", a: "RA 10173" },
+        { q: "AI application that adjusts prices in real-time based on demand.", type: "id", a: "Dynamic Pricing" },
+        { q: "The 'Pillar' concerned with making the customer feel safe and valued.", type: "id", a: "Emotional Experience" },
+        { q: "The Provider Gap that involves over-promising in marketing communications.", type: "id", a: "Gap 4" },
+        { q: "A 5% increase in retention can raise profits by at least __ percent.", type: "id", a: "25" },
+
+        // MODIFIED TRUE OR FALSE (61-90)
+        // Instructions: Type TRUE if correct. If false, type the correct term for the BOLDED word.
+        { q: "T/F: Services are **homogeneous**.", type: "tf", a: "Heterogeneous" },
+        { q: "T/F: High price **narrows** the Zone of Tolerance.", type: "tf", a: "True" },
+        { q: "T/F: Satisfaction is a **cumulative** attitude over repeated experiences.", type: "tf", a: "Service Quality" },
+        { q: "T/F: Retaining customers costs **5x** less than acquiring new ones.", type: "tf", a: "True" },
+        { q: "T/F: Gap 1 is known as the **Standards** Gap.", type: "tf", a: "Knowledge" },
+        { q: "T/F: **Reliability** is the most critical dimension in PH banking.", type: "tf", a: "True" },
+        { q: "T/F: Inseparable means production and consumption happen **simultaneously**.", type: "tf", a: "True" },
+        { q: "T/F: Recovery Paradox applies even for **catastrophic** trust-destroying failures.", type: "tf", a: "False" }, // Source: "requires initial failure not so severe"
+        { q: "T/F: Procedural Justice is about the tangible **outcome**.", type: "tf", a: "Distributive Justice" },
+        { q: "T/F: Positive disconfirmation leads to customer **delight**.", type: "tf", a: "True" },
+        { q: "T/F: Pakikisama **encourages** direct complaints in the Philippines.", type: "tf", a: "Discourages" },
+        { q: "T/F: e-WOM reaches **100x** more people than traditional WOM.", type: "tf", a: "1000x" },
+        { q: "T/F: Dark Patterns are design tricks that cause **unintended** actions.", type: "tf", a: "True" },
+        { q: "T/F: RA 10173 is the Philippine **Labor** Act.", type: "tf", a: "Data Privacy" },
+        { q: "T/F: Relationship marketing focuses on the **single** transaction.", type: "tf", a: "Lifetime relationship" },
+        { q: "T/F: CRM allows personalization at **scale**.", type: "tf", a: "True" },
+        { q: "T/F: Reactive AI predicts future needs **before** they happen.", type: "tf", a: "Proactive AI" },
+        { q: "T/F: Interactional Justice requires a **sincere** apology.", type: "tf", a: "True" },
+        { q: "T/F: The Iceberg Effect shows only **4%** of failures are reported formally.", type: "tf", a: "True" },
+        { q: "T/F: Poka-Yoke is used for **mapping** the service process.", type: "tf", a: "Service Blueprinting" },
+        { q: "T/F: Empathy is **individualized**, caring attention to customers.", type: "tf", a: "True" },
+        { q: "T/F: **Adequate** service is the 'Ideal' level customers hope for.", type: "tf", a: "Desired Service" },
+        { q: "T/F: Service quality is Perception **minus** Expectation.", type: "tf", a: "True" },
+        { q: "T/F: 80% of revenue comes from **50%** of customers.", type: "tf", a: "20%" },
+        { q: "T/F: Double Deviation refers to failure plus **failed** recovery.", type: "tf", a: "True" },
+        { q: "T/F: Tangibles include the **appearance** of equipment and staff.", type: "tf", a: "True" },
+        { q: "T/F: Satisfaction is **transaction-specific**.", type: "tf", a: "True" },
+        { q: "T/F: Perceived value is Benefits **plus** Costs.", type: "tf", a: "Benefits minus Costs" },
+        { q: "T/F: Service consumption involves utility and **feeling**.", type: "tf", a: "True" },
+        { q: "T/F: Perishability means services **can** be stored.", type: "tf", a: "Cannot" }
+    ];
+
+    function initExam() {
+        const ph = document.getElementById('questions-placeholder');
+        examData.forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${i}`;
+
+            let html = `<div class="q-text">${i + 1}. ${item.q}</div>`;
+
+            if (item.type === 'mc') {
+                html += `<div class="options-list">`;
+                item.options.forEach(opt => {
+                    html += `<label class="option-item"><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`;
+                });
+                html += `</div>`;
+            } else {
+                html += `<input type="text" name="q${i}" placeholder="Type answer here..." autocomplete="off">`;
+            }
+
+            html += `<div id="fb-${i}" class="feedback"></div>`;
+            card.innerHTML = html;
+            ph.appendChild(card);
+        });
+    }
+
+    function handleSubmit() {
+        let score = 0;
+        examData.forEach((item, i) => {
+            const fb = document.getElementById(`fb-${i}`);
+            let userVal = "";
+
+            if (item.type === 'mc') {
+                const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                userVal = checked ? checked.value : "(No answer)";
+            } else {
+                userVal = document.querySelector(`input[name="q${i}"]`).value.trim();
+            }
+
+            const isCorrect = userVal.toLowerCase() === item.a.toLowerCase();
+            if (isCorrect) score++;
+
+            // Hide feedback initially for the "Submission Screen"
+            fb.style.display = "none";
+            fb.className = isCorrect ? "feedback fb-correct" : "feedback fb-wrong";
+            fb.innerHTML = `
+                <div><strong>Your answer:</strong> ${userVal} ${isCorrect ? '✓' : '✗'}</div>
+                ${!isCorrect ? `<span class="correct-label">Correct answer: ${item.a}</span>` : ''}
+            `;
+
+            // Disable all inputs
+            const inputs = document.getElementsByName(`q${i}`);
+            if(item.type === 'mc') inputs.forEach(inp => inp.disabled = true);
+            else document.querySelector(`input[name="q${i}"]`).disabled = true;
+        });
+
+        document.getElementById('quiz-form').style.display = "none";
+        document.getElementById('result-screen').style.display = "block";
+        document.getElementById('final-score').innerText = `${score} / 90`;
+        window.scrollTo(0, 0);
+    }
+
+    function reviewMode() {
+        document.getElementById('result-screen').style.display = "none";
+        document.getElementById('quiz-form').style.display = "block";
+        document.getElementById('submit-btn').style.display = "none";
+        
+        examData.forEach((_, i) => {
+            document.getElementById(`fb-${i}`).style.display = "block";
+        });
+        window.scrollTo(0, 0);
+    }
+
+    initExam();
+</script>
+
+</body>
+</html>
